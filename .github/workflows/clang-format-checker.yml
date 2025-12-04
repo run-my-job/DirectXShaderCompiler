@@ -1,14 +1,14 @@
 name: "Check code formatting"
-on: 
+on:
   pull_request_target:
-    types: [opened,synchronize]
+    types: [opened, synchronize]
   issue_comment:
     types: edited
 
 jobs:
   code_formatter:
     if: github.event_name == 'pull_request_target'
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     permissions:
       pull-requests: write
     steps:
@@ -18,7 +18,8 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Checkout through merge base
-        uses: rmacklin/fetch-through-merge-base@bfe4d03a86f9afa52bc1a70e9814fc92a07f7b75 # v0.3.0
+        uses: 
+          rmacklin/fetch-through-merge-base@bfe4d03a86f9afa52bc1a70e9814fc92a07f7b75     # v0.3.0
         with:
           base_ref: ${{ github.event.pull_request.base.ref }}
           head_ref: ${{ github.event.pull_request.head.sha }}
@@ -26,7 +27,8 @@ jobs:
 
       - name: Get changed files
         id: changed-files
-        uses: step-security/changed-files@3dbe17c78367e7d60f00d78ae6781a35be47b4a1 # v45.0.1
+        uses: 
+          step-security/changed-files@3dbe17c78367e7d60f00d78ae6781a35be47b4a1     # v45.0.1
         with:
           separator: ","
           skip_initial_fetch: true
@@ -65,7 +67,8 @@ jobs:
           cache-dependency-path: 'code-format-tools/utils/git/requirements_formatting.txt'
 
       - name: Install python dependencies
-        run: pip install -r code-format-tools/utils/git/requirements_formatting.txt
+        run: pip install -r 
+          code-format-tools/utils/git/requirements_formatting.txt
 
       - name: Run code formatter
         id: formatter
@@ -75,15 +78,17 @@ jobs:
           END_REV: ${{ github.event.pull_request.head.sha }}
           CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
         run: |
-           python code-format-tools/utils/git/code-format-helper.py \
-            --token ${{ secrets.GITHUB_TOKEN }} \
-            --issue-number $GITHUB_PR_NUMBER \
-            --start-rev $START_REV \
-            --end-rev $END_REV \
-            --changed-files "$CHANGED_FILES"
+          python code-format-tools/utils/git/code-format-helper.py \
+           --token ${{ secrets.GITHUB_TOKEN }} \
+           --issue-number $GITHUB_PR_NUMBER \
+           --start-rev $START_REV \
+           --end-rev $END_REV \
+           --changed-files "$CHANGED_FILES"
   apply_diff:
-    if: ${{ github.event_name == 'issue_comment' && endsWith(github.event.comment.body, '- [x] Check this box to apply formatting changes to this branch.') }}
-    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'issue_comment' && 
+      endsWith(github.event.comment.body, '- [x] Check this box to apply 
+      formatting changes to this branch.') }}
+    runs-on: puzl-ubuntu-latest
     env:
       TMP_DIFF_FILE: /tmp/diff.patch
     permissions:
@@ -106,7 +111,7 @@ jobs:
             } catch (err) {
               core.setFailed(`Request failed with error ${err}`)
             } 
-      
+
       # We need to pull the script from the main branch, so that we ensure
       # we get the latest version of this script.
       - name: Fetch code formatting utils
@@ -129,7 +134,8 @@ jobs:
           cache-dependency-path: 'code-format-tools/utils/git/requirements_formatting.txt'
 
       - name: Install python dependencies
-        run: pip install -r code-format-tools/utils/git/requirements_formatting.txt
+        run: pip install -r 
+          code-format-tools/utils/git/requirements_formatting.txt
 
       - name: Apply code diff
         env:
@@ -147,7 +153,8 @@ jobs:
         with:
           fetch-depth: 2
           ref: ${{ fromJSON(steps.get-pr.outputs.result).head.ref }}
-          repository: ${{ fromJSON(steps.get-pr.outputs.result).head.repo.full_name }}
+          repository: ${{ 
+            fromJSON(steps.get-pr.outputs.result).head.repo.full_name }}
 
       - name: apply diff
         run: |
@@ -158,5 +165,6 @@ jobs:
         uses: actions-js/push@master
         with:
           branch: ${{ fromJSON(steps.get-pr.outputs.result).head.ref }}
-          repository: ${{ fromJSON(steps.get-pr.outputs.result).head.repo.full_name }}
+          repository: ${{ 
+            fromJSON(steps.get-pr.outputs.result).head.repo.full_name }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
